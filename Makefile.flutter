@@ -1,0 +1,59 @@
+#!/usr/bin/make -f
+
+# Example Makefile wrapper for flutter-cli.sh
+# Copy this to your Flutter project and set PROJECT_DIR.
+
+CLI := /absolute/path/to/flutter-cli.sh
+PROJECT_DIR ?= /absolute/path/to/flutter_project
+
+# Defaults (override on the command line)
+FLAVOR ?=        # leave empty if your app has no flavors
+TYPE   ?= debug  # debug|release|profile
+AVD    ?= pixel-api33
+SYSTEM_IMAGE ?= system-images;android-33;google_apis;x86_64
+DOCKER ?= 0
+VERBOSE ?= 0
+DRY_RUN ?= 0
+
+COMMON_FLAGS := --project-dir $(PROJECT_DIR) -t $(TYPE) -n $(AVD) --system-image "$(SYSTEM_IMAGE)"
+ifneq ($(strip $(FLAVOR)),)
+  COMMON_FLAGS += -f $(FLAVOR)
+endif
+ifeq ($(DOCKER),1)
+  COMMON_FLAGS += --docker
+endif
+ifeq ($(VERBOSE),1)
+  COMMON_FLAGS += -v
+endif
+ifeq ($(DRY_RUN),1)
+  COMMON_FLAGS += --dry-run
+endif
+
+.PHONY: assemble install bundle clean doctor avd-create avd-start
+
+assemble:
+	$(CLI) assemble $(COMMON_FLAGS)
+
+install:
+	$(CLI) install $(COMMON_FLAGS) --create-avd
+
+bundle:
+	$(CLI) bundle $(COMMON_FLAGS)
+
+clean:
+	$(CLI) clean $(COMMON_FLAGS)
+
+doctor:
+	$(CLI) doctor $(COMMON_FLAGS)
+
+avd-create:
+	$(CLI) emulator-create $(COMMON_FLAGS)
+
+avd-start:
+	$(CLI) emulator-start $(COMMON_FLAGS)
+
+# Examples:
+# make assemble PROJECT_DIR=/path/to/project TYPE=debug
+# make install  PROJECT_DIR=/path/to/project TYPE=debug AVD=pixel-api33 DOCKER=1
+# make bundle   PROJECT_DIR=/path/to/project TYPE=release DOCKER=1
+

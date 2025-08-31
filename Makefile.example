@@ -1,0 +1,31 @@
+#!/usr/bin/make -f
+
+# Example Makefile wrapper for android-cli.sh
+# Copy this file to your project and adjust PROJECT_DIR and other defaults.
+
+CLI := /absolute/path/to/android-cli.sh
+PROJECT_DIR ?= /absolute/path/to/your/project
+
+# Defaults (override on the command line)
+FLAVOR ?= dev
+TYPE   ?= debug
+AVD    ?= emu-api32
+
+.PHONY: assemble install bundle doctor
+
+assemble:
+	$(CLI) assemble --project-dir $(PROJECT_DIR) -f $(FLAVOR) -t $(TYPE)
+
+install:
+	$(CLI) install --project-dir $(PROJECT_DIR) --docker -f $(FLAVOR) -t $(TYPE) --avd $(AVD) --create-avd
+
+bundle:
+	$(CLI) bundle --project-dir $(PROJECT_DIR) -f $(FLAVOR) -t release
+
+doctor:
+	$(CLI) doctor --project-dir $(PROJECT_DIR) -f $(FLAVOR) -t $(TYPE) --avd $(AVD) --system-image "system-images;android-32;google_apis;x86_64"
+
+# Examples:
+# make assemble PROJECT_DIR=/path/to/project FLAVOR=dev TYPE=debug
+# make install  PROJECT_DIR=/path/to/project FLAVOR=dev TYPE=debug AVD=emu-api32
+
